@@ -12,6 +12,16 @@ import { basename, join } from "node:path";
 import { type DesktopMeta, type Pr, readDesktopMeta } from "./desktop";
 import { isPinned, readPins } from "./prefs";
 
+/** The same roots are used by transcript readers and by the board's live update stream. */
+export function sessionDirectories() {
+	const home = homedir();
+	return {
+		claude: process.env.CLAUDE_PROJECTS_DIR || join(home, ".claude", "projects"),
+		codex: process.env.CODEX_SESSIONS_DIR || join(home, ".codex", "sessions"),
+		grok: process.env.GROK_SESSIONS_DIR || join(home, ".grok", "sessions"),
+	};
+}
+
 export interface Tokens {
 	/** New input, cache writes and output: what counts toward a limit. */
 	used: number;
@@ -572,7 +582,7 @@ export function parseCodexSession(lines: string[], updatedAt: number): Session |
 
 /** Codex sessions changed within maxAgeMs. Rollouts sit in day folders, so only the last two days are read. */
 export function readCodexSessions(
-	root = process.env.CODEX_SESSIONS_DIR || join(homedir(), ".codex", "sessions"),
+	root = sessionDirectories().codex,
 	maxAgeMs = 60 * 60_000,
 	now = Date.now(),
 ): Session[] {
@@ -741,7 +751,7 @@ export function grokTurnError(dir: string): { at: number; text: string } | undef
 }
 
 export function readGrokSessions(
-	root = process.env.GROK_SESSIONS_DIR || join(homedir(), ".grok", "sessions"),
+	root = sessionDirectories().grok,
 	maxAgeMs = 60 * 60_000,
 	now = Date.now(),
 ): Session[] {
@@ -810,7 +820,7 @@ const parsed = new Map<string, { mtime: number; s: Session | undefined }>();
 
 /** Sessions whose transcript changed within maxAgeMs, newest first. */
 export function readSessions(
-	root = process.env.CLAUDE_PROJECTS_DIR || join(homedir(), ".claude", "projects"),
+	root = sessionDirectories().claude,
 	maxAgeMs = 60 * 60_000,
 	now = Date.now(),
 	/** Session ids to include however old, like pinned ones. */

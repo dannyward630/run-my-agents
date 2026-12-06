@@ -13,7 +13,7 @@ import { AGENTS } from "../../web/src/avatars";
 import { PAGE } from "./page";
 import { GEIST, GEIST_MONO } from "./fonts.generated";
 import { addPending, applyHidden, applyNames, applyRoles, applyTune, dataDir, EFFORTS, forgetSession, MODES, readOrder, ROLES, setHidden, setName, setOrder, setPin, setRole, setTune, TUNE_MODELS } from "./prefs";
-import { findClashes, guessRole, readAllSessions, diffStat, type Session } from "./sessions";
+import { findClashes, guessRole, readAllSessions, diffStat, sessionDirectories, type Session } from "./sessions";
 import { KITCHEN_AGENTS } from "./kitchen/agents";
 import { claimAutopilot } from "./lock";
 import { KITCHEN_CHAT, KITCHEN_DENY, kitchenEnv, kitchenFlags, kitchenTmp, kitchenTools } from "./kitchen/containers";
@@ -676,12 +676,7 @@ export function createApp(
 					if (debounce) clearTimeout(debounce);
 					debounce = setTimeout(push, 150);
 				};
-				const dirs = [
-					join(homedir(), ".claude", "projects"),
-					join(homedir(), ".codex", "sessions"),
-					join(homedir(), ".grok", "sessions"),
-					dataDir(),
-				];
+				const dirs = new Set([...Object.values(sessionDirectories()), dataDir()]);
 				for (const dir of dirs) {
 					if (!existsSync(dir)) continue;
 					try {
